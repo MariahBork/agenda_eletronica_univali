@@ -70,9 +70,8 @@ ol li{margin-bottom:8px}
 <header>
   <p class="eyebrow">C++ · templates · simulador no navegador</p>
   <h1>Agenda Eletrônica</h1>
-  <p class="lede">Uma agenda de contatos em C++ com dois tipos de registro — pessoal e
-    comercial — construída sobre <em>templates</em>, um array dinâmico e sobrecarga de
-    operador. Insere, remove, pesquisa, ordena e lista.</p>
+  <p class="lede">Duas agendas de contatos — pessoal e comercial. Insira, remova, pesquise,
+    ordene e liste, exatamente como no programa original.</p>
   <div class="meta">
     <span class="pill">C++17</span>
     <span class="pill">500 linhas</span>
@@ -100,30 +99,6 @@ são as mesmas.</p>
   </div>
 </div>
 
-<h2>Três bugs que encontrei e corrigi</h2>
-
-<div class="note">
-  <p><strong>1. O programa não compilava fora do Windows.</strong>
-  <code>#include &lt;windows.h&gt;</code> estava lá só para limpar a tela e acertar o
-  encoding do terminal. Troquei por um <code>#ifdef _WIN32</code>: no Windows segue
-  usando <code>cls</code>, no Linux e no Mac usa <code>clear</code>. A lógica não mudou.</p>
-</div>
-
-<div class="note">
-  <p><strong>2. CPF e celular não cabiam no tipo escolhido.</strong> Os campos eram
-  <code>int</code>, que aceita até 2.147.483.647. Um CPF tem 11 dígitos
-  (123.456.789-01) e um celular também (11 99999-8888) — os dois estouravam o limite,
-  a leitura falhava e o programa perdia toda a entrada daí em diante. Passei para
-  <code>long long</code>, que guarda 19 dígitos.</p>
-</div>
-
-<div class="note">
-  <p><strong>3. Remover, pesquisar e ordenar conferiam "lista cheia".</strong> Essas três
-  funções tinham a verificação copiada do inserir, então com a agenda vazia elas
-  respondiam <em>"sua lista está cheia"</em> e voltavam. Agora dizem o certo, que é que
-  não há contato para a operação.</p>
-</div>
-
 <h2>O que ele faz</h2>
 <table>
   <tr><th>Operação</th><th>Como funciona</th></tr>
@@ -133,13 +108,6 @@ são as mesmas.</p>
   <tr><td>Ordenar</td><td>Bubble sort por nome (ou empresa), usando operador sobrecarregado</td></tr>
   <tr><td>Listar</td><td>Mostra todos os contatos da agenda escolhida</td></tr>
 </table>
-
-<h2>A decisão técnica do projeto</h2>
-<p>As duas agendas usam as mesmas funções, escritas uma vez só. Isso é o que
-<code>template&lt;typename T&gt;</code> resolve: <code>ContatoPessoal</code> tem CPF e
-celular, <code>ContatoComercial</code> tem CNPJ e telefone, mas ambas são agendas. A
-sobrecarga de <code>operator&gt;</code> é o que permite o mesmo <code>bubble sort</code>
-funcionar nas duas — comparando por nome numa, por empresa na outra.</p>
 
 <p class="src">Fonte: <a href="https://github.com/MariahBork/agenda_eletronica_univali">MariahBork/agenda_eletronica_univali</a></p>
 
