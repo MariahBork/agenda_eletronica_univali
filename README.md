@@ -82,3 +82,25 @@ and avoids allocation, at the cost of a ceiling chosen in advance.
 **Author:** Mariah Bork · Computer Science, Univali
 
 *Group assignment.*
+
+## Live demo
+
+> **Interactive simulator:** https://mariahbork.github.io/agenda_eletronica_univali/
+
+## Bugs fixed
+
+**It only compiled on Windows.** `<windows.h>` was included just to clear the screen and
+set the console encoding. It is now behind an `#ifdef _WIN32`: Windows keeps `cls`, Linux
+and macOS use `clear`. The logic is untouched.
+
+**CPF and phone number did not fit the chosen type.** The fields were `int`, which stops
+at 2,147,483,647. A Brazilian CPF has 11 digits (123.456.789-01) and so does a mobile
+number — both overflowed, the read failed and the program lost every input after that.
+Changed to `long long`, which holds 19 digits.
+
+**Remove, search and sort checked for a full list.** Those three functions carried the
+"list is full" guard copied from insert, so on an empty agenda they answered *"your list
+is full"* and returned. They now say there is nothing to operate on.
+
+**Closing stdin looped forever.** With input exhausted the menu reprinted indefinitely.
+Guarded with `cin.fail()`.

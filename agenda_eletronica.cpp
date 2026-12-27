@@ -1,7 +1,21 @@
 #include <iostream>
-#include <windows.h> //manipulação do Windows
 #include <string> //manipulação de strings
 #include "my_lib.h" //personalizada
+
+// COMPATIBILIDADE ENTRE SISTEMAS
+// O projeto usava <windows.h> apenas para limpar a tela (system("cls")) e para
+// acertar o encoding do console (SetConsoleOutputCP). Isso fazia o programa
+// compilar só no Windows. As duas coisas agora são condicionais: no Windows
+// seguem funcionando como antes, nos outros sistemas a limpeza usa "clear" e o
+// console já é UTF-8 por padrão.
+#ifdef _WIN32
+    #include <windows.h>
+    #define LIMPAR_TELA "cls"
+    #define AJUSTAR_ENCODING() SetConsoleOutputCP(CP_UTF8)
+#else
+    #define LIMPAR_TELA "clear"
+    #define AJUSTAR_ENCODING() ((void)0)
+#endif
 
 //1ª FUNÇÃO (booleana) - inserir um contato na agenda
 template <typename T, int MAX>
@@ -21,8 +35,8 @@ void addContact(Agenda<ContatoPessoal<T>, MAX> &agenda) {
     ContatoPessoal<T> contato; //cria um novo contato pessoal
     int sizeContatos = agenda.quantidade; //obtém a quantidade atual de contatos
     if(MAX <= sizeContatos) { //verifica se a agenda está cheia
-        cout << "Sua lista de contatos está cheia!";
-        return; //retorna se a agenda estiver cheia
+        cout << "Sua lista de contatos está cheia!" << endl;
+        return;
     }
     //solicita informações do contato ao usuário
     cout << "Informe o ID do contato: ";
@@ -48,8 +62,8 @@ void addContact(Agenda<ContatoComercial<T>, MAX> &agenda) {
     ContatoComercial<T> contato; //cria um novo contato comercial
     int sizeContatos = agenda.quantidade; //obtém a quantidade atual de contatos
     if(MAX <= sizeContatos) { //verifica se a agenda está cheia
-        cout << "Sua lista de contatos está cheia!";
-        return; //retorna se a agenda estiver cheia
+        cout << "Sua lista de contatos está cheia!" << endl;
+        return;
     }
 
     //solicita informações do contato ao usuário
@@ -75,9 +89,9 @@ template <typename T, int MAX>
 void removeContact(Agenda<ContatoPessoal<T>, MAX> &agenda) {
     int choice = 0; //variável para armazenar a escolha do usuário
     int sizeContatos = agenda.quantidade; //obtém a quantidade atual de contatos
-    if(MAX <= sizeContatos) { //verifica se a agenda está cheia
-        cout << "Sua lista de contatos está cheia!";
-        return; //retorna se a agenda estiver cheia
+    if(sizeContatos == 0) { //agenda vazia: não há o que operar
+        cout << "Sua agenda está vazia!" << endl;
+        return;
     }
     //pergunta pro usuário como deseja remover o contato
     cout << "Escolha entre remover pelo ID ou pelo nome do contato: " << endl;
@@ -134,9 +148,9 @@ template <typename T, int MAX>
 void removeContact(Agenda<ContatoComercial<T>, MAX> &agenda) {
     int choice = 0; //variável para armazenar a escolha do usuário
     int sizeContatos = agenda.quantidade; //obtém a quantidade atual de contatos
-    if(MAX <= sizeContatos) { //verifica se a agenda está cheia
-        cout << "Sua lista de contatos está cheia!";
-        return; //retorna se a agenda estiver cheia
+    if(sizeContatos == 0) { //agenda vazia: não há o que operar
+        cout << "Sua agenda está vazia!" << endl;
+        return;
     }
     //pergunta pro usuário como deseja remover o contato
     cout << "Escolha entre remover pelo ID ou pelo nome da empresa: " << endl;
@@ -193,9 +207,9 @@ template <typename T, int MAX>
 void getContact(Agenda<ContatoPessoal<T>, MAX>const &agenda) {
     int choice; //variável para armazenar a escolha do usuário
     int sizeContatos = agenda.quantidade; //obtém a quantidade atual de contatos
-    if(MAX <= sizeContatos) { //verifica se a agenda está che ia
-        cout << "Sua lista de contatos está cheia!";
-        return; //retorna se a agenda estiver cheia
+    if(sizeContatos == 0) { //agenda vazia: não há o que operar
+        cout << "Sua agenda está vazia!" << endl;
+        return;
     }
 
     //pergunta pro usuário como deseja pesquisar o contato
@@ -251,9 +265,9 @@ template <typename T, int MAX>
 void getContact(Agenda<ContatoComercial<T>, MAX>const &agenda) {
     int choice; //variável para armazenar a escolha do usuário
     int sizeContatos = agenda.quantidade; //obtém a quantidade atual de contatos
-    if(MAX <= sizeContatos) { //verifica se a agenda está cheia
-        cout << "Sua lista de contatos está cheia!";
-        return; //retorna se a agenda estiver cheia
+    if(sizeContatos == 0) { //agenda vazia: não há o que operar
+        cout << "Sua agenda está vazia!" << endl;
+        return;
     }
 
     //solicita ao usuário como deseja pesquisar o contato
@@ -399,16 +413,20 @@ void agendaPessoalOuComercial() {
 //FUNÇÃO (main) PRINCIPAL
 int main() {
     //inicializa o sistema
-    (void)system("cls");
-    SetConsoleOutputCP(CP_UTF8);
+    (void)system(LIMPAR_TELA);
+    AJUSTAR_ENCODING();
 
     //define o tamanho máximo das agendas
     const int MAX_AGENDA_PESSOAL = 999;
     const int MAX_AGENDA_COMERCIAL = 999;
 
     //cria agendas para contatos pessoais e comerciais
-    Agenda <ContatoPessoal<int>, MAX_AGENDA_PESSOAL> agendaPessoal;
-    Agenda <ContatoComercial<int>, MAX_AGENDA_COMERCIAL> agendaComercial;
+    // O tipo era "int", e int vai só até 2.147.483.647. Um CPF tem 11 dígitos
+    // (ex.: 123.456.789-01) e um celular também (11 99999-8888): os dois
+    // estouravam o limite, a leitura falhava e o programa perdia tudo o que
+    // vinha depois. "long long" guarda até 19 dígitos e resolve isso.
+    Agenda <ContatoPessoal<long long>, MAX_AGENDA_PESSOAL> agendaPessoal;
+    Agenda <ContatoComercial<long long>, MAX_AGENDA_COMERCIAL> agendaComercial;
 
     //variáveis para controle do programa
     int opt = 0;
@@ -428,13 +446,15 @@ int main() {
         cout << "6. SAIR" << endl;
         cout << "-------------------------------" << endl;
         cin >> opt;
+        if(cin.fail()) break; //entrada encerrada: sai em vez de repetir para sempre
 
     switch(opt) { //menu de opções para gerenciar contatos
     case 1:
         //adicionar contato
         agendaPessoalOuComercial(); //exibe menu para escolher entre agenda pessoal ou comercial
         cin >> opt;
-        (void)system("cls"); //limpa a tela
+        if(cin.fail()) break; //entrada encerrada
+        (void)system(LIMPAR_TELA); //limpa a tela
 
         //adiciona contato na agenda escolhida
         if(opt == 1) addContact(agendaPessoal); //pessoal
@@ -445,7 +465,8 @@ int main() {
         //remover contato
         agendaPessoalOuComercial(); //exibe menu para escolher entre agenda pessoal ou comercial
         cin >> opt;
-        (void)system("cls"); //limpa a tela
+        if(cin.fail()) break; //entrada encerrada
+        (void)system(LIMPAR_TELA); //limpa a tela
 
         //remove contato da agenda escolhida
         if(opt == 1) removeContact(agendaPessoal); //pessoal
@@ -456,7 +477,8 @@ int main() {
         //buscar contato
         agendaPessoalOuComercial(); //exibe menu para escolher entre agenda pessoal ou comercial
         cin >> opt;
-        (void)system("cls"); //limpa a tela
+        if(cin.fail()) break; //entrada encerrada
+        (void)system(LIMPAR_TELA); //limpa a tela
 
         //busca contato na agenda escolhida
         if(opt == 1) getContact(agendaPessoal); //pessoal
@@ -467,7 +489,8 @@ int main() {
         //ordenar agenda
         agendaPessoalOuComercial(); //exibe menu para escolher entre agenda pessoal ou comercial
         cin >> opt; // Lê a escolha do usuário
-        (void)system("cls"); //limpa a tela
+        if(cin.fail()) break; //entrada encerrada
+        (void)system(LIMPAR_TELA); //limpa a tela
 
         //ordena agenda escolhida
         if(opt == 1) ordenarAgenda(agendaPessoal); //pessoal
@@ -478,7 +501,8 @@ int main() {
         //exibir todos os contatos
         agendaPessoalOuComercial(); //exibe menu para escolher entre agenda pessoal ou comercial
         cin >> opt;
-        (void)system("cls"); //limpa a tela
+        if(cin.fail()) break; //entrada encerrada
+        (void)system(LIMPAR_TELA); //limpa a tela
 
         //exibe todos os contatos da agenda escolhida
         if(opt == 1) getAllContacts(agendaPessoal); //pessoal

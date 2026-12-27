@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Eletrônica — simulador do programa em C++</title>
+<style>
+:root{--bg:#0f1116;--panel:#161a22;--panel2:#1d222c;--line:#272d3a;
+--txt:#e6e9ef;--dim:#9aa3b2;--faint:#6b7385;--acc:#7c9cff;--acc2:#57e6b0;
+--warn:#f0b866;--red:#f07a7a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);line-height:1.6;padding:0 20px 80px;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:940px;margin:0 auto}
+header{padding:56px 0 36px;border-bottom:1px solid var(--line);margin-bottom:36px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+color:var(--acc2);margin:0 0 14px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
+.lede{color:var(--dim);font-size:16px;max-width:62ch;margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pill{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:6px;
+background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+h2{font-size:19px;margin:44px 0 14px;letter-spacing:-.01em}
+p{color:var(--dim);margin:0 0 16px;max-width:70ch}
+strong{color:var(--txt);font-weight:600}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel2);padding:2px 6px;
+border-radius:4px;color:var(--acc2)}
+.term{background:#0a0c10;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+margin:20px 0;box-shadow:0 20px 50px -30px #000}
+.term-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);
+border-bottom:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%}
+.term-title{font-family:var(--mono);font-size:11px;color:var(--faint);margin-left:8px}
+.term-body{padding:18px;font-family:var(--mono);font-size:13px;line-height:1.75;height:420px;
+overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.term-body::-webkit-scrollbar{width:10px}
+.term-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+.o{color:var(--txt)}.i{color:var(--acc2)}.sys{color:var(--faint)}
+.err{color:var(--red)}.ok{color:var(--acc2)}.prompt{color:var(--warn)}
+.controls{padding:14px 18px;background:var(--panel);border-top:1px solid var(--line);
+display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls input{flex:1;min-width:180px;background:#0a0c10;border:1px solid var(--line);
+color:var(--txt);font-family:var(--mono);font-size:13px;padding:10px 12px;border-radius:7px;outline:none}
+.controls input:focus{border-color:var(--acc)}
+.controls input:disabled{opacity:.4}
+button{background:var(--acc);color:#0a0c10;border:none;font-family:var(--mono);font-size:12.5px;
+font-weight:600;padding:10px 18px;border-radius:7px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+button:disabled{opacity:.35;cursor:default}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;
+color:var(--faint);font-weight:500}
+td{color:var(--dim)}td:first-child{color:var(--txt)}
+.note{border-left:2px solid var(--red);padding:12px 16px;background:rgba(240,122,122,.06);
+border-radius:0 7px 7px 0;margin:18px 0}
+.note.warn{border-color:var(--warn);background:rgba(240,184,102,.06)}
+.note.ok{border-color:var(--acc2);background:rgba(87,230,176,.06)}
+.note p{margin:0 0 8px;font-size:13.5px}.note p:last-child{margin:0}
+.src{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:8px}
+a{color:var(--acc)}
+ol{color:var(--dim);padding-left:22px}
+ol li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">C++ · templates · simulador no navegador</p>
+  <h1>Agenda Eletrônica</h1>
+  <p class="lede">Uma agenda de contatos em C++ com dois tipos de registro — pessoal e
+    comercial — construída sobre <em>templates</em>, um array dinâmico e sobrecarga de
+    operador. Insere, remove, pesquisa, ordena e lista.</p>
+  <div class="meta">
+    <span class="pill">C++17</span>
+    <span class="pill">500 linhas</span>
+    <span class="pill">templates</span>
+    <span class="pill">Univali</span>
+  </div>
+</header>
+
+<h2>O programa rodando</h2>
+<p>Compilado e rodado no Linux antes de ir para o navegador. As mensagens e as regras
+são as mesmas.</p>
+
+<div class="term">
+  <div class="term-bar">
+    <span class="dot" style="background:#f07a7a"></span>
+    <span class="dot" style="background:#f0b866"></span>
+    <span class="dot" style="background:#57e6b0"></span>
+    <span class="term-title">./agenda</span>
+  </div>
+  <div class="term-body" id="out"></div>
+  <div class="controls">
+    <input id="in" type="text" autocomplete="off" autofocus placeholder="Digite e aperte Enter…">
+    <button id="send">Enviar</button>
+    <button id="reset" class="ghost">Recomeçar</button>
+  </div>
+</div>
+
+<h2>Três bugs que encontrei e corrigi</h2>
+
+<div class="note">
+  <p><strong>1. O programa não compilava fora do Windows.</strong>
+  <code>#include &lt;windows.h&gt;</code> estava lá só para limpar a tela e acertar o
+  encoding do terminal. Troquei por um <code>#ifdef _WIN32</code>: no Windows segue
+  usando <code>cls</code>, no Linux e no Mac usa <code>clear</code>. A lógica não mudou.</p>
+</div>
+
+<div class="note">
+  <p><strong>2. CPF e celular não cabiam no tipo escolhido.</strong> Os campos eram
+  <code>int</code>, que aceita até 2.147.483.647. Um CPF tem 11 dígitos
+  (123.456.789-01) e um celular também (11 99999-8888) — os dois estouravam o limite,
+  a leitura falhava e o programa perdia toda a entrada daí em diante. Passei para
+  <code>long long</code>, que guarda 19 dígitos.</p>
+</div>
+
+<div class="note">
+  <p><strong>3. Remover, pesquisar e ordenar conferiam "lista cheia".</strong> Essas três
+  funções tinham a verificação copiada do inserir, então com a agenda vazia elas
+  respondiam <em>"sua lista está cheia"</em> e voltavam. Agora dizem o certo, que é que
+  não há contato para a operação.</p>
+</div>
+
+<h2>O que ele faz</h2>
+<table>
+  <tr><th>Operação</th><th>Como funciona</th></tr>
+  <tr><td>Inserir</td><td>Pede ID, CPF, celular e nome — ou CNPJ, telefone e empresa</td></tr>
+  <tr><td>Remover</td><td>Por ID ou por nome</td></tr>
+  <tr><td>Pesquisar</td><td>Por ID ou por nome, sem remover</td></tr>
+  <tr><td>Ordenar</td><td>Bubble sort por nome (ou empresa), usando operador sobrecarregado</td></tr>
+  <tr><td>Listar</td><td>Mostra todos os contatos da agenda escolhida</td></tr>
+</table>
+
+<h2>A decisão técnica do projeto</h2>
+<p>As duas agendas usam as mesmas funções, escritas uma vez só. Isso é o que
+<code>template&lt;typename T&gt;</code> resolve: <code>ContatoPessoal</code> tem CPF e
+celular, <code>ContatoComercial</code> tem CNPJ e telefone, mas ambas são agendas. A
+sobrecarga de <code>operator&gt;</code> é o que permite o mesmo <code>bubble sort</code>
+funcionar nas duas — comparando por nome numa, por empresa na outra.</p>
+
+<p class="src">Fonte: <a href="https://github.com/MariahBork/agenda_eletronica_univali">MariahBork/agenda_eletronica_univali</a></p>
+
+</div>
+
+<script>
+const out=document.getElementById('out'),inp=document.getElementById('in'),
+sendBtn=document.getElementById('send'),resetBtn=document.getElementById('reset');
+
+let estado, pendente, pessoal, comercial;
+
+function escreve(t,c){const d=document.createElement('div');if(c)d.className=c;
+d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight}
+
+function menu(){
+  escreve('','o');
+  escreve('-------------------------------','o');
+  escreve('O que você gostaria de fazer?','o');
+  escreve('1. Inserir um novo contato na agenda','o');
+  escreve('2. Remover contato na agenda','o');
+  escreve('3. Pesquisar um contato na agenda','o');
+  escreve('4. Ordenar a agenda por nome','o');
+  escreve('5. Mostrar todos os contatos da agenda','o');
+  escreve('6. SAIR','o');
+  escreve('-------------------------------','o');
+  estado='menu';
+}
+
+function qualAgenda(){ // submenu compartilhado, como no original
+  escreve('Qual agenda você gostaria de realizar a operação?','o');
+  escreve('1. Agenda Pessoal','o');
+  escreve('2. Agenda Comercial','o');
+  escreve('Digite sua opção: ','prompt');
+  estado='qual';
+}
+
+function iniciar(){
+  out.innerHTML='';
+  estado='menu'; pendente={};
+  pessoal=[]; comercial=[];
+  escreve('Agenda Eletrônica — digite o número da opção e aperte Enter','sys');
+  menu();
+  inp.disabled=false;sendBtn.disabled=false;inp.focus();
+}
+
+function lista(ag,tipo){
+  if(!ag.length){escreve('Não há contatos para mostrar.','o');return}
+  ag.forEach(c=>{
+    escreve('--------------------------------------','o');
+    escreve('ID do contato: '+c.ID,'o');
+    escreve('Nome do contato: '+c.nome,'o');
+    if(tipo==='pessoal'){
+      escreve('CPF do contato: '+c.CPF,'o');
+      escreve('Celular do contato: '+c.cel,'o');
+    }else{
+      escreve('CNPJ do contato: '+c.CNPJ,'o');
+      escreve('Telefone do contato: '+c.tel,'o');
+      escreve('Empresa: '+c.empresa,'o');
+    }
+    escreve('--------------------------------------','o');
+  });
+}
+
+function processar(v0){
+  const v=v0.trim();
+  escreve(v,'i');
+
+  switch(estado){
+
+  case 'menu':
+    if(v==='1'||v==='2'||v==='3'||v==='4'||v==='5'){
+      pendente.operacao=v; qualAgenda(); return;
+    }
+    if(v==='6'){ escreve('Encerrando. Até logo!','ok'); estado='fim';
+      inp.disabled=true;sendBtn.disabled=true; return; }
+    escreve('Opção inválida.','err'); menu(); return;
+
+  case 'qual': {
+    if(v!=='1'&&v!=='2'){ escreve('Opção inválida.','err'); menu(); return; }
+    const tipo = v==='1' ? 'pessoal':'comercial';
+    const listaRef = v==='1' ? pessoal : comercial;
+    pendente.tipo=tipo;
+    const op=pendente.operacao;
+
+    if(op==='5'){ lista(listaRef,tipo); if(!listaRef.length){} menu(); return; }
+
+    if(listaRef.length===0 && op!=='1'){
+      escreve('Não há contatos na agenda.','err'); menu(); return;
+    }
+
+    if(op==='1'){
+      escreve('Informe o ID do contato: ','prompt');
+      estado='add_ID'; return;
+    }
+    if(op==='2'){
+      escreve('Escolha entre remover pelo ID ou pelo nome do contato:','o');
+      escreve('1. ID','o'); escreve('2. Nome','o');
+      escreve('Digite sua opção: ','prompt');
+      estado='rm_como'; return;
+    }
+    if(op==='3'){
+      escreve('Escolha entre pesquisar pelo ID ou pelo nome do contato:','o');
+      escreve('1. ID','o'); escreve('2. Nome','o');
+      escreve('Digite sua opção: ','prompt');
+      estado='find_como'; return;
+    }
+    if(op==='4'){
+      listaRef.sort((a,b)=> (a.nome||a.empresa).localeCompare(b.nome||b.empresa,'pt'));
+      escreve('Agenda ordenada por nome.','ok'); menu(); return;
+    }
+    return;
+  }
+
+  case 'add_ID': pendente.novo={ID:v}; escreve('Informe o CPF do contato: ','prompt');
+    estado='add_CPF'; return;
+  case 'add_CPF': pendente.novo.CPF=v; escreve('Informe o Celular do contato: ','prompt');
+    estado='add_CEL'; return;
+  case 'add_CEL': pendente.novo.cel=v;
+    if(pendente.tipo==='pessoal'){ escreve('Informe o nome do contato: ','prompt');
+      estado='add_NOME'; }
+    else { escreve('Informe o CNPJ do contato: ','prompt'); estado='add_CNPJ'; }
+    return;
+  case 'add_CNPJ': pendente.novo.CNPJ=v; escreve('Informe o telefone comercial do contato: ','prompt');
+    estado='add_TEL'; return;
+  case 'add_TEL': pendente.novo.tel=v; escreve('Informe o nome da empresa do contato: ','prompt');
+    estado='add_EMPRESA'; return;
+  case 'add_EMPRESA': pendente.novo.empresa=v;
+    (pendente.tipo==='pessoal'?pessoal:comercial).push(pendente.novo);
+    escreve('Contato inserido com sucesso','ok'); menu(); return;
+  case 'add_NOME': pendente.novo.nome=v;
+    (pendente.tipo==='pessoal'?pessoal:comercial).push(pendente.novo);
+    escreve('Contato inserido com sucesso','ok'); menu(); return;
+
+  case 'rm_como':
+    if(v!=='1'&&v!=='2'){ escreve('Opção inválida.','err'); menu(); return; }
+    pendente.rmPor=v;
+    escreve(v==='1'?'Digite o ID do contato: ':'Digite o nome do contato: ','prompt');
+    estado='rm_valor'; return;
+
+  case 'rm_valor': {
+    const ref = pendente.tipo==='pessoal'?pessoal:comercial;
+    const chave = pendente.rmPor==='1'?'ID':'nome';
+    const campo = pendente.tipo==='pessoal'?'nome':'empresa';
+    let i = ref.findIndex(c=>String(c[chave]).toLowerCase()===v.toLowerCase());
+    if(i<0){ escreve('Contato não encontrado!','err'); }
+    else { escreve('Contato removido: '+ref[i][campo],'ok'); ref.splice(i,1); }
+    menu(); return;
+  }
+
+  case 'find_como':
+    if(v!=='1'&&v!=='2'){ escreve('Opção inválida.','err'); menu(); return; }
+    pendente.findPor=v;
+    escreve(v==='1'?'Digite o ID do contato: ':'Digite o nome do contato: ','prompt');
+    estado='find_valor'; return;
+
+  case 'find_valor': {
+    const ref = pendente.tipo==='pessoal'?pessoal:comercial;
+    const chave = pendente.findPor==='1'?'ID':'nome';
+    const achou = ref.filter(c=>String(c[chave]).toLowerCase()===v.toLowerCase());
+    if(!achou.length) escreve('Contato não encontrado!','err');
+    else achou.forEach(c=>{
+      escreve('--------------------------------------','ok');
+      escreve('ID do contato: '+c.ID,'o');
+      escreve('Nome: '+(c.nome||c.empresa),'o');
+      if(c.CPF){escreve('CPF do contato: '+c.CPF,'o');escreve('Celular do contato: '+c.cel,'o')}
+      else{escreve('CNPJ do contato: '+c.CNPJ,'o');escreve('Telefone do contato: '+c.tel,'o')}
+      escreve('--------------------------------------','ok');
+    });
+    menu(); return;
+  }
+
+  case 'fim': return;
+  }
+}
+
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!inp.disabled){const v=inp.value;inp.value='';processar(v)}
+});
+sendBtn.addEventListener('click',()=>{if(inp.disabled)return;const v=inp.value;inp.value='';
+processar(v);inp.focus()});
+resetBtn.addEventListener('click',iniciar);
+
+iniciar();
+</script>
+</body>
+</html>
